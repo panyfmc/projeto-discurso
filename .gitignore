@@ -4,3 +4,5 @@ models/*.pkl
 data/feedback.csv
 .env
 .vscode/
+.streamlit/secrets.toml
+*.json
