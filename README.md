@@ -96,7 +96,7 @@ O processamento acontece em algumas etapas.
 
 Antes de ser utilizado pelo modelo, o texto passa por uma etapa de limpeza.
 
-O processamento atual remove menções iniciadas por `@`, números e espaços em excesso.
+O processamento atual remove menções iniciadas por `@` e espaços em excesso.
 
 Essa mesma função é utilizada durante o treinamento e na análise de novos textos, mantendo o padrão de entrada.
 
