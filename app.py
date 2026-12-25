@@ -1,20 +1,18 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
-
 from pathlib import Path
 from datetime import datetime
-from src.preprocessamento import remover_user
+from src.preprocessamento import filtros
+from streamlit_gsheets import GSheetsConnection
 
-
-# Configuração da página
+# Configuracao do site
 st.set_page_config(
     page_title="Analisador de Discurso",
     page_icon="🛡️",
     layout="centered"
 )
-
+conn = st.connection("gsheets", type=GSheetsConnection)
 
 # Carregar modelo
 @st.cache_resource
@@ -23,11 +21,8 @@ def carregar_modelo():
 
     return dados["modelo"], dados["categorias"]
 
-
 modelo, categorias = carregar_modelo()
 
-
-# Nomes das categorias
 nomes = {
     "aggressive": "Agressividade",
     "hate": "Discurso de ódio",
@@ -44,49 +39,33 @@ nomes = {
     "other": "Outros"
 }
 
-
-# Título
 st.title("🛡️ Analisador de Discurso")
 st.write(
     "Insira um texto para analisar possíveis categorias "
     "de discurso de ódio e outras manifestações."
 )
 
-
-# Entrada de texto
 texto = st.text_area(
     "Digite ou cole o texto:",
     height=150,
     placeholder="Digite o texto que deseja analisar..."
 )
 
-
-# Analisar
 if st.button("Analisar texto", type="primary"):
-
     if not texto.strip():
         st.warning("Digite um texto antes de continuar.")
-
     else:
-        texto_limpo = remover_user(texto)
-
+        texto_limpo = filtros(texto)
         probabilidades = modelo.predict_proba([texto_limpo])[0]
-
         st.session_state["texto_analisado"] = texto
         st.session_state["probabilidades"] = probabilidades
-
         st.rerun()
 
-
-# Exibir resultado
 if "probabilidades" in st.session_state:
-
     probabilidades = st.session_state["probabilidades"]
     texto_analisado = st.session_state["texto_analisado"]
-
     st.divider()
     st.subheader("Resultado da análise")
-
     indice_hate = categorias.index("hate")
     prob_hate = probabilidades[indice_hate]
 
@@ -101,9 +80,7 @@ if "probabilidades" in st.session_state:
     )
 
     st.write("### Estimativas por categoria")
-
     for categoria, probabilidade in zip(categorias, probabilidades):
-
         nome = nomes.get(categoria, categoria)
         percentual = float(probabilidade) * 100
 
@@ -111,7 +88,7 @@ if "probabilidades" in st.session_state:
         st.progress(float(probabilidade))
 
 
-    # Feedback
+    #feedback
     st.divider()
     st.subheader("O resultado foi correto?")
 
@@ -122,35 +99,24 @@ if "probabilidades" in st.session_state:
     )
 
     if resposta == "Não":
-
         categorias_corretas = st.multiselect(
             "Quais categorias deveriam ser identificadas?",
             options=categorias,
             format_func=lambda categoria: nomes.get(categoria, categoria)
         )
 
-        justificativa = st.text_area(
-            "Justifique sua correção (opcional):"
-        )
-
+        justificativa = st.text_area("Justifique sua correção (opcional):")
         if st.button("Enviar feedback"):
-
             caminho = Path("data/feedback.csv")
             caminho.parent.mkdir(parents=True, exist_ok=True)
 
             novo_feedback = pd.DataFrame([{
-                "texto": texto_analisado,
+                "texto": st.session_state["texto_analisado"],
                 "categorias_corrigidas": ", ".join(categorias_corretas),
                 "justificativa": justificativa,
-                "data": datetime.now().isoformat(timespec="seconds")
+                "data": datetime.now().strftime("%d/%m/%Y %H:%M:%S")
             }])
-
-            novo_feedback.to_csv(
-                caminho,
-                mode="a",
-                header=not caminho.exists(),
-                index=False,
-                encoding="utf-8"
-            )
-
-            st.success("Feedback registrado com sucesso!")
+            dados_atuais = conn.read(worksheet="feedback", ttl=0)
+            dados_atualizados = pd.concat([dados_atuais, novo_feedback], ignore_index=True)
+            conn.update(worksheet="feedback", data=dados_atualizados)
+            st.success("Feedback enviado com sucesso!")
