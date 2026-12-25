@@ -1,0 +1,6 @@
+.venv
+__pycache__/
+models/*.pkl
+data/feedback.csv
+.env
+.vscode/
