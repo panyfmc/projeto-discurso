@@ -10,7 +10,7 @@ Aplicação web para identificação automatizada de manifestações agressivas 
 
 O Analisador de Discurso é um protótipo desenvolvido com o objetivo de identificar possíveis manifestações de agressividade e discriminação em textos, permitindo observar diferentes categorias que podem estar presentes simultaneamente em uma mesma mensagem.
 
-O projeto está relacionado à temática **Interseccionalidade: desigualdades no acesso à tecnologia**, da área de Sistemas de Informação.
+O projeto está relacionado à temática **Interseccionalidade: desigualdades no acesso à tecnologia**, da área de Sistemas de Informação, que será apresentado na disciplina Educação e Diversidade como produto.
 
 A proposta é explorar como ferramentas de Inteligência Artificial e Processamento de Linguagem Natural podem contribuir para a identificação e análise de manifestações discriminatórias no ambiente digital.
 
