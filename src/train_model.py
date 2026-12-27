@@ -35,11 +35,6 @@ modelo = Pipeline([
 
 modelo.fit(x_train, y_train)
 previsoes = modelo.predict(x_test)
-print(classification_report(
-    y_test,
-    previsoes,
-    target_names=categorias,
-    zero_division=0
-))
+print(classification_report(y_test, previsoes, target_names=categorias, zero_division=0))
 
 joblib.dump({"modelo": modelo, "categorias": categorias}, "models/modelo_discurso.pkl")
