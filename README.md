@@ -2,7 +2,7 @@
 
 Aplicação web para identificação automatizada de manifestações agressivas e categorias de discurso de ódio em textos em português brasileiro, utilizando Machine Learning.
 
-**Acesse a aplicação:** [Analisador de Discurso](https://projeto-discurso.streamlit.app/)
+**Acesse a aplicação:** [Analisador de Discurso](https://projeto-discurso.streamlit.app/) </br>
 Caso esteja na tela de hibernação do Streamlit "Zzzz. This app has gone to sleep due to inactivity", clique no botão: "Yes, get this app back up!" para reiniciar o contêiner (o carregamento leva alguns segundos ou minutos).
 
 ---
